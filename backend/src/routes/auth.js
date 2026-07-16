@@ -68,7 +68,7 @@ router.post('/register', async (req, res) => {
         id: userId,
         email: email || null,
         phone: phone || null,
-        passwordHash,
+        password: passwordHash,
         name: finalName,
         avatarUrl: finalAvatarUrl,
         role: finalRole
@@ -117,11 +117,11 @@ router.post('/login', async (req, res) => {
     // valid emails/phones on your system.
     const genericError = { error: 'Invalid credentials.' };
 
-    if (!user || !user.passwordHash) {
+    if (!user || !user.password) {
       return res.status(401).json(genericError);
     }
 
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json(genericError);
     }

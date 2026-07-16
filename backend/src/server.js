@@ -11,6 +11,7 @@ const { passport } = require('./middleware/auth');
 const authRouter = require('./routes/auth');
 const groupsRouter = require('./routes/groups');
 const expensesRouter = require('./routes/expenses');
+const chatbotRouter = require('./routes/chatbot');
 const { initSocket } = require('./sockets');
 
 const app = express();
@@ -53,6 +54,7 @@ app.use(passport.initialize());
 app.use('/api/auth', authLimiter, authRouter);
 app.use('/api/groups', groupsRouter);
 app.use('/api/groups', expensesRouter); // matches endpoints starting with /:groupId/...
+app.use('/api/chatbot', chatbotRouter);
 
 // Basic status route
 app.get('/status', (req, res) => {

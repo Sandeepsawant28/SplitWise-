@@ -9,7 +9,8 @@ import {
   ArrowLeft, 
   User, 
   Lock, 
-  Mail
+  Mail,
+  Phone
 } from 'lucide-react';
 
 const styles = `
@@ -372,6 +373,7 @@ export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [isAdminRegister, setIsAdminRegister] = useState(false);
   const [adminSecretCode, setAdminSecretCode] = useState('');
@@ -424,7 +426,7 @@ export default function Login() {
     }
 
     if (!isLogin && !name) {
-      setLocalError('Please enter your username to register.');
+      setLocalError('Please enter your name to register.');
       return;
     }
 
@@ -441,7 +443,7 @@ export default function Login() {
           name,
           email,
           password,
-          undefined,
+          phone || undefined,
           isAdminRegister ? 'ADMIN' : 'USER',
           isAdminRegister ? adminSecretCode : undefined
         );
@@ -579,7 +581,7 @@ export default function Login() {
             <div className="input-box">
               <input 
                 type="text" 
-                placeholder="Username" 
+                placeholder="Name" 
                 required={!isLogin}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -596,6 +598,16 @@ export default function Login() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <Mail className="bx-icon" />
+            </div>
+
+            <div className="input-box">
+              <input 
+                type="tel" 
+                placeholder="Phone Number (Optional)" 
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+              <Phone className="bx-icon" />
             </div>
 
             <div className="input-box">
