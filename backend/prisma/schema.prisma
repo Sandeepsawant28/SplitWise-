@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                  String         @id
+  email               String?        @unique
+  phone               String?        @unique
+  name                String         @default("New User")
+  avatarUrl           String?        @default("https://api.dicebear.com/7.x/initials/svg?seed=user")
+  role                String         @default("USER")
+  password            String?
+  createdAt           DateTime       @default(now()) @db.Timestamp(6)
+  paidExpenses        Expense[]      @relation("ExpensePaidBy")
+  splits              ExpenseSplit[]
+  memberships         GroupMember[]
+  settlementsSent     Settlement[]   @relation("SettlementFrom")
+  settlementsReceived Settlement[]   @relation("SettlementTo")
+
+  @@map("User")
+}
+
+model Group {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String        @default("Unnamed Group")
+  createdBy   String
+  createdAt   DateTime      @default(now()) @db.Timestamp(6)
+  expenses    Expense[]
+  members     GroupMember[]
+  settlements Settlement[]
+
+  @@map("Group")
+}
+
+model GroupMember {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId   String
+  groupId  String   @db.Uuid
+  joinedAt DateTime @default(now()) @db.Timestamp(6)
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, groupId])
+  @@map("GroupMember")
+}
+
+model Expense {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupId     String         @db.Uuid
+  description String         @default("Untitled expense")
+  amount      Float
+  category    String         @default("general")
+  splitType   String         @default("EQUAL")
+  paidById    String
+  createdAt   DateTime       @default(now()) @db.Timestamp(6)
+  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  paidBy      User           @relation("ExpensePaidBy", fields: [paidById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  splits      ExpenseSplit[]
+
+  @@map("Expense")
+}
+
+model ExpenseSplit {
+  id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  expenseId  String  @db.Uuid
+  userId     String
+  amountOwed Float
+  expense    Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user       User    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([expenseId, userId])
+  @@map("ExpenseSplit")
+}
+
+model Settlement {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupId    String    @db.Uuid
+  fromUserId String
+  toUserId   String
+  amount     Float
+  status     String    @default("PENDING")
+  createdAt  DateTime  @default(now()) @db.Timestamp(6)
+  settledAt  DateTime? @db.Timestamp(6)
+  fromUser   User      @relation("SettlementFrom", fields: [fromUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  group      Group     @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  toUser     User      @relation("SettlementTo", fields: [toUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("Settlement")
+}
