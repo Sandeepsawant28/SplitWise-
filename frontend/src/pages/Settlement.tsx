@@ -167,14 +167,14 @@ export default function Settlement({ onClose, preFill }: SettlementProps) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-white/5 hover:bg-white/10 border border-white/5 text-white font-semibold py-2.5 rounded-xl transition-all duration-200 text-xs cursor-pointer"
+              className="flex-1 bg-white/5 hover:bg-white/10 border border-white/5 text-white font-semibold py-3.5 rounded-xl transition-all duration-200 text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-purple-500/15 transition-all duration-200 flex items-center justify-center gap-1.5 text-xs cursor-pointer"
+              className="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-purple-500/15 transition-all duration-200 flex items-center justify-center gap-1.5 text-xs cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>

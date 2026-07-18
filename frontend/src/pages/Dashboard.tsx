@@ -1,8 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
 import socketService from '../services/socket';
-import { Plus, LogOut, Users, TrendingUp, TrendingDown, RefreshCw, Split, Wallet } from 'lucide-react';
+import { Plus, X, Sparkles } from 'lucide-react';
+import './Dashboard.css';
+
+const getGroupAccent = (name: string) => {
+  const colors = [
+    { accent: "#8b5cf6", glow: "rgba(139, 92, 246, 0.15)", border: "rgba(139, 92, 246, 0.25)" },
+    { accent: "#ec4899", glow: "rgba(236, 72, 153, 0.15)", border: "rgba(236, 72, 153, 0.25)" },
+    { accent: "#22d3ee", glow: "rgba(34, 211, 238, 0.15)", border: "rgba(34, 211, 238, 0.25)" },
+    { accent: "#34e7b4", glow: "rgba(52, 231, 180, 0.15)", border: "rgba(52, 231, 180, 0.25)" },
+    { accent: "#ff7a86", glow: "rgba(255, 122, 134, 0.15)", border: "rgba(255, 122, 134, 0.25)" }
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const index = Math.abs(hash) % colors.length;
+  return colors[index];
+};
 
 export default function Dashboard() {
   const { user, logout, groups, fetchGroups, createGroup, loading } = useAppStore();
@@ -10,30 +28,19 @@ export default function Dashboard() {
   const [groupName, setGroupName] = useState('');
   const [createLoading, setCreateLoading] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
-
+  const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
+  const [isSpinning, setIsSpinning] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchGroups();
-
-    // Listen for updates from Socket.io to refresh dashboard in real-time
-    socketService.on('group_updated', () => {
-      console.log('Real-time update received: Refreshing groups list');
-      fetchGroups();
-    });
-
-    return () => {
-      socketService.off('group_updated');
-    };
+    socketService.on('group_updated', () => fetchGroups());
+    return () => { socketService.off('group_updated'); };
   }, [fetchGroups]);
 
   const handleCreateGroup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!groupName.trim()) {
-      setModalError('Group name is required.');
-      return;
-    }
-
+    if (!groupName.trim()) { setModalError('Group name is required.'); return; }
     setCreateLoading(true);
     setModalError(null);
     try {
@@ -47,201 +54,261 @@ export default function Dashboard() {
     }
   };
 
-  // Calculate overall statistics
-  const totalOwed = groups
-    .filter(g => g.userBalance > 0)
-    .reduce((sum, g) => sum + g.userBalance, 0);
+  const handleRefresh = async () => {
+    setIsSpinning(true);
+    await fetchGroups();
+    setTimeout(() => setIsSpinning(false), 600);
+  };
 
-  const totalOwe = groups
-    .filter(g => g.userBalance < 0)
-    .reduce((sum, g) => sum + Math.abs(g.userBalance), 0);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const card = e.currentTarget;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100)}%`);
+    card.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100)}%`);
+  };
 
+  const totalOwed = groups.filter(g => g.userBalance > 0).reduce((s, g) => s + g.userBalance, 0);
+  const totalOwe  = groups.filter(g => g.userBalance < 0).reduce((s, g) => s + Math.abs(g.userBalance), 0);
   const netBalance = totalOwed - totalOwe;
 
+  const getInitials = (name?: string) => {
+    if (!name) return '??';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0a0f] to-[#0d0b14] text-[#ffffff] pb-12 bg-grid">
-      {/* Navbar */}
-      <nav className="border-b border-white/5 bg-[#0a0a0f]/60 backdrop-blur-xl sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity">
-            <div className="p-2.5 bg-purple-500/15 border border-purple-500/30 rounded-xl text-purple-400 shadow-lg shadow-purple-500/5">
-              <Split className="w-5 h-5" strokeWidth={2.5} />
+    <div className="dashboard-container">
+      {/* Background blobs and grain overlay */}
+      <div className="aurora">
+        <span className="b1"></span>
+        <span className="b2"></span>
+        <span className="b3"></span>
+      </div>
+      <div className="grain"></div>
+
+      <div className="wrap">
+        {/* Header */}
+        <header>
+          <Link to="/" className="brand hover:opacity-90 transition-opacity" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="brand-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 3v2M16 3v2M4 8h16M6 21h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+                <path d="M9 13h6M9 17h4"/>
+              </svg>
             </div>
-            <span className="font-display font-extrabold text-xl tracking-tight text-white">SplitWise</span>
+            <div className="brand-name">ledger<span>.</span></div>
           </Link>
-
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3 bg-white/5 border border-white/5 rounded-2xl py-1.5 pl-3 pr-4">
-              <img
-                src={user?.avatarUrl || `https://api.dicebear.com/7.x/adventurer/svg?seed=${user?.name}`}
-                alt={user?.name}
-                className="w-7 h-7 rounded-full border border-purple-400/25 bg-zinc-950"
-              />
-              <span className="text-xs font-semibold text-zinc-300 hidden sm:inline">{user?.name}</span>
-            </div>
-
-            <button
-              onClick={() => {
-                logout();
-                navigate('/login');
-              }}
-              className="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 transition-all duration-200 cursor-pointer"
-              title="Sign Out"
+          <div className="header-right">
+            <button 
+              onClick={handleRefresh} 
+              className={`icon-btn ${isSpinning ? 'spinning' : ''}`} 
+              aria-label="Refresh" 
+              title="Refresh"
             >
-              <LogOut className="w-4 h-4" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
+              </svg>
             </button>
+            <div className="user-chip">
+              <div className="avatar">{getInitials(user?.name)}</div>
+              <span className="user-name">{user?.name || 'Sandeep Sawant'}</span>
+            </div>
+            <button 
+              onClick={() => { logout(); navigate('/login'); }} 
+              className="icon-btn" 
+              aria-label="Log out" 
+              title="Log out"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        {/* Hero greeting */}
+        <div className="hero">
+          <div>
+            <p className="eyebrow">Welcome back, {user?.name?.split(' ')[0] || 'Sandeep'}</p>
+            <h1 className="title">Your overview</h1>
+          </div>
+          <svg className="coin" viewBox="0 0 48 48" fill="none">
+            <defs>
+              <linearGradient id="coinGrad" x1="0" y1="0" x2="48" y2="48">
+                <stop offset="0%" stop-color="#8b5cf6"/>
+                <stop offset="100%" stop-color="#ec4899"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="21" fill="url(#coinGrad)" opacity="0.9"/>
+            <circle cx="24" cy="24" r="21" stroke="white" strokeOpacity="0.25" strokeWidth="1.5"/>
+            <text x="24" y="30" text-anchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="18" fill="white" fontWeight="600">$</text>
+          </svg>
+        </div>
+
+        {/* Dynamic Balance Cards */}
+        <div className="cards">
+          {/* Net balance */}
+          <div className="card neutral" onPointerMove={handlePointerMove}>
+            <div className="card-top">
+              <span className="card-label">Net balance</span>
+              <div className="trend">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  {netBalance >= 0 ? (
+                    <path d="M12 19V5M5 12l7-7 7 7"/>
+                  ) : (
+                    <path d="M12 5v14M5 12l7 7 7-7"/>
+                  )}
+                </svg>
+              </div>
+            </div>
+            <div className="card-amount">
+              {netBalance >= 0 ? '+' : '-'}${Math.abs(netBalance).toFixed(2)}
+            </div>
+            <div className="card-sub">
+              {netBalance > 0 ? 'You are owed overall' : netBalance < 0 ? 'You owe overall' : 'All settled up'}
+            </div>
+          </div>
+
+          {/* Owed to you */}
+          <div className="card credit" onPointerMove={handlePointerMove}>
+            <div className="card-top">
+              <span className="card-label">Owed to you</span>
+              <div className="trend">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17 7 7 17M8 7h9v9"/>
+                </svg>
+              </div>
+            </div>
+            <div className="card-amount">${totalOwed.toFixed(2)}</div>
+            <div className="card-sub">Credits from splitting</div>
+          </div>
+
+          {/* You owe */}
+          <div className="card debit" onPointerMove={handlePointerMove}>
+            <div className="card-top">
+              <span className="card-label">You owe</span>
+              <div className="trend">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 17 17 7M16 17H7V8"/>
+                </svg>
+              </div>
+            </div>
+            <div className="card-amount">${totalOwe.toFixed(2)}</div>
+            <div className="card-sub">Outstanding to friends</div>
           </div>
         </div>
-      </nav>
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 mt-8">
-        
-        {/* Quick statistics banner */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
-          {/* Card: Net Balance */}
-          <div className="glassmorphism rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between group hover:border-purple-500/30 transition-colors h-40">
-            <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">Net Balance Summary</div>
-            <div>
-              <div className={`text-4xl font-semibold ${netBalance >= 0 ? 'text-positive' : 'text-negative'}`}>
-                {netBalance >= 0 ? '+' : '-'}${Math.abs(netBalance).toFixed(2)}
-              </div>
-              <p className="text-zinc-400 text-xs mt-1.5">
-                {netBalance > 0 ? 'Overall, you are owed money' : netBalance < 0 ? 'Overall, you owe money' : 'You are completely settled up!'}
-              </p>
-            </div>
-            <div className="absolute right-6 bottom-6 p-2.5 bg-purple-500/10 rounded-2xl border border-purple-500/20 text-purple-400">
-              <Wallet className="w-5 h-5" />
-            </div>
+        {/* Groups header */}
+        <div className="section-head">
+          <div className="section-title-row">
+            <h2 className="section-title">Your groups</h2>
+            <span className="count-badge">{groups.length}</span>
           </div>
-
-          {/* Card: Total You Are Owed */}
-          <div className="glassmorphism rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between group hover:border-purple-500/30 transition-colors h-40">
-            <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">Total You Are Owed</div>
-            <div>
-              <div className="text-4xl font-semibold text-positive">${totalOwed.toFixed(2)}</div>
-              <p className="text-zinc-400 text-xs mt-1.5">Accumulated credits from splitting expenses.</p>
-            </div>
-            <div className="absolute right-6 bottom-6 p-2.5 bg-emerald-500/10 rounded-2xl border border-emerald-500/20 text-positive">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-          </div>
-
-          {/* Card: Total You Owe */}
-          <div className="glassmorphism rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between group hover:border-purple-500/30 transition-colors h-40">
-            <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">Total You Owe</div>
-            <div>
-              <div className="text-4xl font-semibold text-negative">${totalOwe.toFixed(2)}</div>
-              <p className="text-zinc-400 text-xs mt-1.5">Accumulated balances to pay back to friends.</p>
-            </div>
-            <div className="absolute right-6 bottom-6 p-2.5 bg-rose-500/10 rounded-2xl border border-rose-500/20 text-negative">
-              <TrendingDown className="w-5 h-5" />
-            </div>
-          </div>
-        </section>
-
-        {/* Groups Area Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold text-white font-display">Your Groups</h2>
-            <button 
-              onClick={() => fetchGroups()}
-              className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-              title="Refresh groups"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-          </div>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-2.5 px-5 rounded-xl shadow-lg shadow-purple-500/15 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center gap-1.5 text-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Group</span>
+          <button className="btn-primary" onClick={() => setShowCreateModal(true)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            New group
           </button>
         </div>
 
-        {/* Groups Grid */}
+        {/* Groups grid / list states */}
         {loading && groups.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24">
-            <div className="w-8 h-8 border-3 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mb-4"></div>
-            <p className="text-zinc-400 text-sm">Loading your groups...</p>
+          <div className="loading-container">
+            <div className="spinner" />
+            <p className="text-zinc-500 text-sm">Loading your groups…</p>
           </div>
         ) : groups.length === 0 ? (
-          <div className="glassmorphism rounded-3xl p-12 text-center max-w-xl mx-auto mt-6">
-            <Users className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-white mb-2">No Groups Yet</h3>
-            <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
-              Create a group to start splitting bills and tracking balances with your friends.
-            </p>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-2.5 px-6 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 text-xs"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create Your First Group</span>
+          /* Empty state */
+          <div className="empty">
+            <svg className="ants" preserveAspectRatio="none">
+              <rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="20" ry="20"/>
+            </svg>
+            <div className="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <h3>No groups yet</h3>
+            <p>Create your first group to start splitting bills with friends.</p>
+            <button className="btn-primary" onClick={() => setShowCreateModal(true)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              Create your first group
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          /* Groups present list */
+          <div className="groups-grid">
             {groups.map((group) => {
-              const balanceText = group.userBalance > 0 
-                ? `Owes you $${group.userBalance.toFixed(2)}`
-                : group.userBalance < 0 
-                ? `You owe $${Math.abs(group.userBalance).toFixed(2)}`
-                : 'Settled up';
-              
-              const balanceColor = group.userBalance > 0
-                ? 'text-positive bg-positive/10 border-positive/20'
-                : group.userBalance < 0
-                ? 'text-negative bg-negative/10 border-negative/20'
-                : 'text-zinc-400 bg-zinc-800/40 border-zinc-700/30';
+              const isPositive = group.userBalance > 0;
+              const isNegative = group.userBalance < 0;
+              const balanceText = isPositive
+                ? `Owed $${group.userBalance.toFixed(2)}`
+                : isNegative
+                ? `Owes $${Math.abs(group.userBalance).toFixed(2)}`
+                : 'Settled';
+              const balanceClass = isPositive ? 'credit' : isNegative ? 'debit' : 'neutral';
+              const theme = getGroupAccent(group.name);
 
               return (
                 <div
                   key={group.id}
                   onClick={() => navigate(`/groups/${group.id}`)}
-                  className="glassmorphism rounded-3xl p-6 cursor-pointer hover:border-purple-500/35 hover:-translate-y-1 shadow-lg hover:shadow-purple-500/5 transition-all duration-300 flex flex-col justify-between h-56 relative group"
+                  onPointerMove={handlePointerMove}
+                  onMouseEnter={() => setHoveredGroupId(group.id)}
+                  onMouseLeave={() => setHoveredGroupId(null)}
+                  className="group-card"
+                  style={{
+                    borderColor: hoveredGroupId === group.id ? theme.accent : 'rgba(255, 255, 255, 0.09)',
+                    boxShadow: hoveredGroupId === group.id ? `0 12px 30px -10px ${theme.glow}, inset 0 0 0 1px ${theme.border}` : 'none'
+                  }}
                 >
-                  <div>
-                    {/* Header */}
-                    <div className="flex justify-between items-start gap-4">
-                      <h3 className="font-bold text-lg text-white group-hover:text-purple-400 transition-colors line-clamp-1 font-display">
-                        {group.name}
-                      </h3>
-                    </div>
+                  <div className="glow-blob" style={{ background: theme.accent }} />
+
+                  <div className="group-card-top">
+                    <h3 className="group-name" style={{ color: hoveredGroupId === group.id ? theme.accent : '#ffffff' }}>
+                      {group.name}
+                    </h3>
+                    <span className="group-date">
+                      Created {new Date(group.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
                   </div>
 
-                  <div>
-                    {/* Member Avatars */}
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="flex -space-x-2">
-                        {group.members.slice(0, 4).map((member, index) => (
+                  <div className="group-card-bottom">
+                    <div className="group-members-row">
+                      <div className="avatar-stack">
+                        {group.members?.slice(0, 4).map((member: any, idx: number) => (
                           <img
-                            key={member.id || index}
-                            src={member.avatarUrl || `https://api.dicebear.com/7.x/adventurer/svg?seed=${member.name}`}
+                            key={member.id || idx}
+                            src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${member.name}`}
                             alt={member.name}
-                            className="w-6 h-6 rounded-full border border-[#0d0b14] bg-zinc-800"
                             title={member.name}
                           />
                         ))}
-                        {group.members.length > 4 && (
-                          <div className="w-6 h-6 rounded-full border border-[#0d0b14] bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-zinc-300">
+                        {(group.members?.length || 0) > 4 && (
+                          <div className="stack-more">
                             +{group.members.length - 4}
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] text-zinc-500 font-semibold">{group.memberCount} members</span>
+                      <span className="members-count">{group.memberCount} members</span>
                     </div>
 
-                    {/* Status Badge */}
-                    <div className="flex justify-between items-center">
-                      <div className={`px-3 py-1 rounded-full text-xs font-semibold border ${balanceColor}`}>
+                    <div className="group-status-row">
+                      <span className={`group-balance-badge ${balanceClass}`}>
                         {balanceText}
-                      </div>
-                      <span className="text-[10px] text-zinc-500 font-medium font-mono-num">
-                        {new Date(group.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
                       </span>
+                      <div className="arrow-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ width: '13px', height: '13px' }}>
+                          <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -249,63 +316,88 @@ export default function Dashboard() {
             })}
           </div>
         )}
-      </main>
+      </div>
 
       {/* Create Group Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="glassmorphism rounded-3xl w-full max-w-md p-8 shadow-2xl relative animate-scale-in">
-            <h3 className="text-xl font-bold text-white mb-6">Create New Group</h3>
-            
-            {modalError && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
-                {modalError}
-              </div>
-            )}
+      <AnimatePresence>
+        {showCreateModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
+            onClick={(e) => { if (e.target === e.currentTarget) { setShowCreateModal(false); setGroupName(''); setModalError(null); } }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 10 }}
+              transition={{ type: 'spring', damping: 22, stiffness: 240 }}
+              className="modal-box"
+            >
+              <button
+                onClick={() => { setShowCreateModal(false); setGroupName(''); setModalError(null); }}
+                className="modal-close"
+              >
+                <X className="w-4 h-4" />
+              </button>
 
-            <form onSubmit={handleCreateGroup} className="space-y-5">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
-                  Group Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={groupName}
-                  onChange={(e) => setGroupName(e.target.value)}
-                  placeholder="e.g., Summer Trip, Roommates"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 transition-all duration-200 text-sm"
-                />
+              <div className="modal-header">
+                <div className="modal-icon">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="modal-title">Create Group</h3>
+                  <p className="modal-subtitle">Start splitting bills together</p>
+                </div>
               </div>
 
-              <div className="flex gap-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCreateModal(false);
-                    setGroupName('');
-                    setModalError(null);
-                  }}
-                  className="flex-1 bg-white/5 hover:bg-white/10 border border-white/5 text-white font-semibold py-2.5 rounded-xl transition-all duration-200 text-sm cursor-pointer text-center"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={createLoading}
-                  className="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-purple-500/15 transition-all duration-200 flex items-center justify-center gap-1.5 text-sm cursor-pointer"
-                >
-                  {createLoading ? (
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  ) : (
-                    <span>Create</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+              {modalError && (
+                <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
+                  {modalError}
+                </div>
+              )}
+
+              <form onSubmit={handleCreateGroup} className="modal-form">
+                <div className="input-group">
+                  <label className="input-label">
+                    Group Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    value={groupName}
+                    onChange={(e) => setGroupName(e.target.value)}
+                    placeholder="e.g. Summer Trip, Roommates…"
+                    className="input-field"
+                  />
+                </div>
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    onClick={() => { setShowCreateModal(false); setGroupName(''); setModalError(null); }}
+                    className="btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={createLoading}
+                    className="btn-primary-gradient"
+                  >
+                    {createLoading
+                      ? <div className="spinner" style={{ width: '16px', height: '16px', margin: 0 }} />
+                      : <><Plus className="w-3.5 h-3.5" /><span>Create</span></>
+                    }
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+

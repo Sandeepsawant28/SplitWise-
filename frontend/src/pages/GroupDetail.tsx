@@ -92,7 +92,7 @@ export default function GroupDetail() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#0a0a0f] to-[#0d0b14] flex flex-col items-center justify-center text-zinc-300 p-4">
         <p className="mb-4">Group not found or you do not have permission to view it.</p>
-        <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 bg-purple-500 text-white py-2 px-4 rounded-xl text-sm cursor-pointer">
+        <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 bg-purple-500 text-white py-3.5 px-6.5 rounded-xl text-sm cursor-pointer">
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
       </div>
@@ -129,13 +129,13 @@ export default function GroupDetail() {
                 setSettlementPreFill(undefined);
                 setShowSettle(true);
               }}
-              className="bg-white/5 hover:bg-white/10 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-colors border border-white/10 cursor-pointer"
+              className="bg-white/5 hover:bg-white/10 text-white font-semibold py-3.5 px-6.5 rounded-xl text-sm transition-colors border border-white/10 cursor-pointer"
             >
               Settle Up
             </button>
             <button
               onClick={() => setShowAddExpense(true)}
-              className="bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-2 px-4 rounded-xl text-sm transition-colors shadow-lg shadow-purple-500/15 cursor-pointer"
+              className="bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white font-bold py-3.5 px-6.5 rounded-xl text-sm transition-colors shadow-lg shadow-purple-500/15 cursor-pointer"
             >
               Add Expense
             </button>
@@ -178,12 +178,12 @@ export default function GroupDetail() {
                 value={memberEmail}
                 onChange={(e) => setMemberEmail(e.target.value)}
                 placeholder="friend@email.com"
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-zinc-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 transition-all duration-200 text-xs"
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 transition-all duration-200 text-xs"
               />
               <button
                 type="submit"
                 disabled={memberLoading}
-                className="bg-purple-500 hover:bg-purple-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer"
+                className="bg-purple-500 hover:bg-purple-600 text-white font-semibold px-5 py-3 rounded-xl text-xs transition-colors cursor-pointer"
               >
                 {memberLoading ? '...' : 'Add'}
               </button>
@@ -217,7 +217,7 @@ export default function GroupDetail() {
           <div className="flex bg-[#0d0b14]/50 border border-white/5 p-1 rounded-2xl">
             <button
               onClick={() => setActiveTab('expenses')}
-              className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`flex-1 py-4 px-6 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'expenses'
                   ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/10'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -229,7 +229,7 @@ export default function GroupDetail() {
             
             <button
               onClick={() => setActiveTab('balances')}
-              className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`flex-1 py-4 px-6 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'balances'
                   ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/10'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -241,7 +241,7 @@ export default function GroupDetail() {
             
             <button
               onClick={() => setActiveTab('settlements')}
-              className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`flex-1 py-4 px-6 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'settlements'
                   ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/10'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -414,7 +414,7 @@ export default function GroupDetail() {
                             <div className="font-black text-sm text-purple-400 font-mono-num">${payment.amount.toFixed(2)}</div>
                             <button
                               onClick={() => handleQuickSettle(payment.from, payment.to, payment.amount)}
-                              className="px-3.5 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-bold text-[10px] transition-colors cursor-pointer"
+                              className="px-5.5 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-bold text-[10px] transition-colors cursor-pointer"
                             >
                               Settle
                             </button>

@@ -23,9 +23,9 @@ interface PrimaryButtonProps {
 
 export function PrimaryButton({ label, to, onClick, size = 'lg' }: PrimaryButtonProps) {
   const sizeClasses = {
-    sm: 'px-8 py-3 text-xs sm:text-sm',
-    md: 'px-10 py-4 text-sm sm:text-base',
-    lg: 'px-12 py-4.5 sm:px-14 sm:py-5 md:px-16 md:py-5.5 text-xs sm:text-sm md:text-base'
+    sm: 'px-10 py-4 text-xs sm:text-sm',
+    md: 'px-12 py-4.5 text-sm sm:text-base',
+    lg: 'px-15 py-5 sm:px-18 sm:py-6 md:px-20 md:py-7 text-xs sm:text-sm md:text-base'
   };
 
   const className = `inline-flex items-center justify-center gap-2.5 rounded-full font-extrabold uppercase tracking-wider btn-premium-gradient ${sizeClasses[size]} text-center cursor-pointer z-30 leading-none whitespace-nowrap`;
@@ -56,9 +56,9 @@ interface GhostButtonProps {
 
 export function GhostButton({ label, to, size = 'md' }: GhostButtonProps) {
   const sizeClasses = {
-    sm: 'px-5 py-2 text-sm',
-    md: 'px-8 py-3 sm:px-10 sm:py-3.5 text-sm sm:text-base',
-    lg: 'px-10 py-4 sm:px-12 sm:py-5 text-base sm:text-lg'
+    sm: 'px-7 py-3 text-sm',
+    md: 'px-10 py-4 sm:px-12 sm:py-4.5 text-sm sm:text-base',
+    lg: 'px-12 py-5 sm:px-15 sm:py-5.5 text-base sm:text-lg'
   };
   
   const className = `inline-block rounded-full border-2 border-[#D7E2EA] text-[#D7E2EA] font-semibold uppercase tracking-widest hover:bg-[#D7E2EA]/10 active:scale-95 transition-all duration-200 ${sizeClasses[size]} cursor-pointer whitespace-nowrap text-center`;
@@ -158,7 +158,7 @@ export function ShowcaseCard({ project, index, total }: ShowcaseCardProps) {
         <div className="absolute top-5 right-5 sm:top-7 sm:right-8 z-10">
           <Link
             to={token ? "/dashboard" : "/login"}
-            className="inline-flex items-center gap-2 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full font-semibold text-xs sm:text-sm uppercase tracking-widest border border-white/40 text-white bg-white/10 backdrop-blur-md hover:bg-white/20 active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-7 py-3 sm:px-8 sm:py-3.5 rounded-full font-semibold text-xs sm:text-sm uppercase tracking-widest border border-white/40 text-white bg-white/10 backdrop-blur-md hover:bg-white/20 active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap"
           >
             Open group
           </Link>
@@ -327,14 +327,14 @@ export default function Landing() {
             {token ? (
               <Link 
                 to="/dashboard"
-                className="inline-flex items-center gap-1.5 px-8 py-3 rounded-full border border-[#D7E2EA]/30 text-[#D7E2EA] font-semibold text-sm tracking-wide uppercase hover:bg-[#D7E2EA]/10 active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-10 py-4 rounded-full border border-[#D7E2EA]/30 text-[#D7E2EA] font-semibold text-sm tracking-wide uppercase hover:bg-[#D7E2EA]/10 active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap"
               >
                 Dashboard
               </Link>
             ) : (
               <Link 
                 to="/login?mode=login"
-                className="inline-flex items-center gap-2.5 px-8 py-3 rounded-full border border-white/20 text-[#D7E2EA] font-semibold text-sm tracking-wider uppercase hover:bg-white/5 hover:border-white/50 active:scale-95 transition-all duration-200 cursor-pointer shadow-md whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full border border-white/20 text-[#D7E2EA] font-semibold text-sm tracking-wider uppercase hover:bg-white/5 hover:border-white/50 active:scale-95 transition-all duration-200 cursor-pointer shadow-md whitespace-nowrap"
               >
                 Sign In
                 <ArrowRight className="w-4 h-4 shrink-0 text-white/50 group-hover:text-white" />
