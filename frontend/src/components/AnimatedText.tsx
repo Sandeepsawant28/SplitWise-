@@ -4,13 +4,20 @@ import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 interface AnimatedTextProps {
   text: string;
   className?: string;
+  baseColor?: string;
+  activeColor?: string;
 }
 
-export function AnimatedText({ text, className = "" }: AnimatedTextProps) {
+export function AnimatedText({
+  text,
+  className = '',
+  baseColor = 'rgba(255, 255, 255, 0.16)',
+  activeColor = '#ffffff',
+}: AnimatedTextProps) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 0.8', 'end 0.2'],
+    offset: ['start 0.85', 'end 0.35'],
   });
 
   const words = text.split(' ');
@@ -23,7 +30,7 @@ export function AnimatedText({ text, className = "" }: AnimatedTextProps) {
         const characters = word.split('');
         const wordStartIdx = globalIndex;
         globalIndex += word.length;
-        
+
         if (wordIdx < words.length - 1) {
           globalIndex += 1;
         }
@@ -44,18 +51,22 @@ export function AnimatedText({ text, className = "" }: AnimatedTextProps) {
                   char={char}
                   progress={scrollYProgress}
                   range={[start, end]}
+                  baseColor={baseColor}
+                  activeColor={activeColor}
                 />
               );
             })}
-            
+
             {wordIdx < words.length - 1 && (
               <Character
                 char=" "
                 progress={scrollYProgress}
                 range={[
                   (wordStartIdx + word.length) / totalLength,
-                  (wordStartIdx + word.length + 1) / totalLength
+                  (wordStartIdx + word.length + 1) / totalLength,
                 ]}
+                baseColor={baseColor}
+                activeColor={activeColor}
               />
             )}
           </span>
@@ -69,15 +80,20 @@ interface CharacterProps {
   char: string;
   progress: MotionValue<number>;
   range: [number, number];
+  baseColor: string;
+  activeColor: string;
 }
 
-function Character({ char, progress, range }: CharacterProps) {
-  const opacity = useTransform(progress, range, [0.2, 1]);
+function Character({ char, progress, range, baseColor, activeColor }: CharacterProps) {
+  const opacity = useTransform(progress, range, [0, 1]);
 
   return (
     <span className="relative inline-block whitespace-pre">
-      <span className="opacity-0">{char}</span>
-      <motion.span style={{ opacity }} className="absolute left-0 top-0">
+      <span style={{ color: baseColor }}>{char}</span>
+      <motion.span
+        style={{ opacity, color: activeColor }}
+        className="absolute left-0 top-0 pointer-events-none"
+      >
         {char}
       </motion.span>
     </span>

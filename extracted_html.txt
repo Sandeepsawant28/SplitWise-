@@ -1,0 +1,885 @@
+<USER_REQUEST>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ledger. — Tracking</title>
+<style>
+  :root{
+    --bg:#0a0712;
+    --surface:rgba(255,255,255,0.035);
+    --surface-hover:rgba(255,255,255,0.06);
+    --border:rgba(255,255,255,0.08);
+    --border-strong:rgba(255,255,255,0.14);
+    --text:#f5f3f7;
+    --muted:#8b8594;
+    --muted-2:#5f5a68;
+    --success:#34d399;
+    --danger:#fb7185;
+    --grad:linear-gradient(135deg,#8b5cf6,#ec4899);
+    --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'JetBrains Mono','SF Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:var(--font-sans);
+    background:
+      radial-gradient(circle at 8% 0%, rgba(139,92,246,0.16), transparent 40%),
+      radial-gradient(circle at 95% 100%, rgba(236,72,153,0.12), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  a{color:inherit; text-decoration:none;}
+
+  /* ---------- Top nav ---------- */
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 40px;
+    border-bottom:1px solid var(--border);
+  }
+  .nav-left{display:flex; align-items:center; gap:14px;}
+  .logo{
+    width:36px; height:36px; border-radius:10px;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+  }
+  .brand{font-size:19px; font-weight:700; letter-spacing:-0.01em;}
+  .crumb{
+    display:flex; align-items:center; gap:8px;
+    color:var(--muted); font-size:14px; margin-left:14px;
+    padding-left:14px; border-left:1px solid var(--border);
+  }
+  .crumb i{font-style:normal;}
+  .nav-right{display:flex; align-items:center; gap:14px;}
+  .btn{
+    display:flex; align-items:center; gap:6px;
+    padding:9px 16px; border-radius:10px;
+    font-size:13.5px; font-weight:600;
+    border:1px solid var(--border-strong);
+    background:var(--surface);
+    cursor:pointer; transition:background .15s;
+  }
+  .btn:hover{background:var(--surface-hover);}
+  .btn.primary{
+    background:var(--grad); border:none; color:#fff;
+    box-shadow:0 4px 20px rgba(139,92,246,0.35);
+  }
+  .avatar{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:700;
+  }
+
+  /* ---------- Header ---------- */
+  .header{
+    padding:36px 40px 0;
+    display:flex; align-items:flex-start; justify-content:space-between;
+  }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.14em;
+    color:var(--muted); display:flex; align-items:center; gap:8px;
+  }
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--success);
+    box-shadow:0 0 8px var(--success);}
+  h1{font-size:38px; font-weight:800; letter-spacing:-0.02em; margin-top:6px;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    display:flex; gap:6px; margin:28px 40px 0;
+    border-bottom:1px solid var(--border);
+    padding-bottom:0;
+  }
+  .tab{
+    padding:10px 18px; font-size:13.5px; font-weight:600; color:var(--muted);
+    border-radius:10px 10px 0 0; cursor:pointer; display:flex; align-items:center; gap:7px;
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .tab.active{
+    color:var(--text); border-bottom:2px solid;
+    border-image:var(--grad) 1;
+    background:var(--surface);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid; grid-template-columns:300px 1fr; gap:24px;
+    padding:28px 40px 0;
+    align-items:start;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+  }
+
+  .panel-title{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:14px;}
+
+  .add-member{
+    display:flex; gap:8px; margin-bottom:20px;
+  }
+  .add-member input{
+    flex:1; background:rgba(255,255,255,0.04); border:1px solid var(--border);
+    border-radius:9px; padding:9px 12px; color:var(--text); font-size:13px; outline:none;
+  }
+  .add-member input::placeholder{color:var(--muted-2);}
+  .add-member button{
+    background:var(--grad); border:none; color:#fff; border-radius:9px;
+    padding:0 16px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+
+  .member{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 6px; border-bottom:1px solid var(--border);
+  }
+  .member:last-child{border-bottom:none;}
+  .member .avatar{width:36px; height:36px; font-size:12px;}
+  .member-name{font-size:14px; font-weight:600;}
+  .member-email{font-size:12px; color:var(--muted-2); font-family:var(--font-mono);}
+  .you-tag{
+    margin-left:auto; font-size:10.5px; font-weight:700; color:var(--muted);
+    background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:6px;
+  }
+
+  /* ---------- Expenses ---------- */
+  .expenses-title{font-size:15px; font-weight:700; margin-bottom:16px;}
+  .expense{
+    display:flex; align-items:center; gap:16px;
+    background:rgba(255,255,255,0.02);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .expense-icon{
+    width:38px; height:38px; border-radius:10px;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex-shrink:0;
+  }
+  .expense-main{flex:1;}
+  .expense-title{font-size:14.5px; font-weight:700;}
+  .expense-meta{font-size:12.5px; color:var(--muted); margin-top:3px; display:flex; gap:8px; align-items:center;}
+  .expense-amounts{text-align:right;}
+  .expense-total{font-size:16px; font-weight:700; font-family:var(--font-mono);}
+  .expense-you{font-size:12.5px; font-weight:600; margin-top:3px;}
+  .expense-you.lent{color:var(--success);}
+  .expense-you.owe{color:var(--danger);}
+
+  .empty{
+    text-align:center; color:var(--muted-2); font-size:13px;
+    padding:40px 0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="nav">
+    <div class="nav-left">
+      <div class="logo">$</div>
+      <div class="brand">ledger.</div>
+      <div class="crumb">← Dashboard</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn"><span>⇄</span> Settle up</button>
+      <button class="btn primary"><span>+</span> Add expense</button>
+      <div class="avatar">SS</div>
+    </div>
+  </div>
+
+  <div class="header">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> 2 MEMBERS ACTIVE</div>
+      <h1>Tracking</h1>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">Expenses feed</div>
+    <div class="tab">Group balances</div>
+    <div class="tab">Settle debts</div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="panel-title">Add group members</div>
+      <div class="add-member">
+        <input type="text" placeholder="friend@email.com">
+        <button>Add</button>
+      </div>
+      <div class="panel-title">Member roster</div>
+      <div class="member">
+        <div class="avatar">SS</div>
+        <div>
+          <div class="member-name">Sandeep Sawant</div>
+          <div class="member-email">sandeepsawant604@gmail.com</div>
+        </div>
+        <div class="you-tag">You</div>
+      </div>
+      <div class="member">
+        <div class="avatar">SS</div>
+        <div>
+          <div class="member-name">Sandeep Sawant</div>
+          <div class="member-email">sadeepsawant517@gmail.com</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="expenses-title">Expenses log</div>
+
+      <div class="expense">
+        <div class="expense-icon">$</div>
+        <div class="expense-main">
+          <div class="expense-title">Test hack</div>
+          <div class="expense-meta">
+            <span>Paid by Sandeep Sawant</span>
+            <span>·</span>
+            <span>7/11/2026</span>
+          </div>
+        </div>
+        <div class="expense-amounts">
+          <div class="expense-total">$100.00</div>
+          <div class="expense-you lent">You lent $0.00</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html> this design for that groupd page
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-07-18T22:16:17+05:30.
+
+The user's current state is as follows:
+Active Document: c:\Users\sande\Desktop\expense-splitting app\backend\src\utils\simplifyDebts.js (LANGUAGE_JAVASCRIPT)
+Cursor is on line: 118
+Other open documents:
+- c:\Users\sande\Desktop\expense-splitting app\.gitignore (LANGUAGE_UNSPECIFIED)
+- c:\Users\sande\Desktop\expense-splitting app\frontend\src\pages\AddExpense.tsx (LANGUAGE_TSX)
+- c:\Users\sande\Desktop\expense-splitting app\backend\src\utils\simplifyDebts.js (LANGUAGE_JAVASCRIPT)
+- c:\Users\sande\Desktop\expense-splitting app\scratch_process_image.py (LANGUAGE_PYTHON)
+Running terminal commands:
+- npm run dev (in c:\Users\sande\Desktop\expense-splitting app\frontend, running for 43m42s)
+</ADDITIONAL_METADATA>
+<USER_REQUEST>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ledger. — Tracking</title>
+<style>
+  :root{
+    --bg:#0a0712;
+    --surface:rgba(255,255,255,0.035);
+    --surface-hover:rgba(255,255,255,0.06);
+    --border:rgba(255,255,255,0.08);
+    --border-strong:rgba(255,255,255,0.14);
+    --text:#f5f3f7;
+    --muted:#8b8594;
+    --muted-2:#5f5a68;
+    --success:#34d399;
+    --danger:#fb7185;
+    --grad:linear-gradient(135deg,#8b5cf6,#ec4899);
+    --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'JetBrains Mono','SF Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:var(--font-sans);
+    background:
+      radial-gradient(circle at 8% 0%, rgba(139,92,246,0.16), transparent 40%),
+      radial-gradient(circle at 95% 100%, rgba(236,72,153,0.12), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  a{color:inherit; text-decoration:none;}
+
+  /* ---------- Top nav ---------- */
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 40px;
+    border-bottom:1px solid var(--border);
+  }
+  .nav-left{display:flex; align-items:center; gap:14px;}
+  .logo{
+    width:36px; height:36px; border-radius:10px;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+  }
+  .brand{font-size:19px; font-weight:700; letter-spacing:-0.01em;}
+  .crumb{
+    display:flex; align-items:center; gap:8px;
+    color:var(--muted); font-size:14px; margin-left:14px;
+    padding-left:14px; border-left:1px solid var(--border);
+  }
+  .crumb i{font-style:normal;}
+  .nav-right{display:flex; align-items:center; gap:14px;}
+  .btn{
+    display:flex; align-items:center; gap:6px;
+    padding:9px 16px; border-radius:10px;
+    font-size:13.5px; font-weight:600;
+    border:1px solid var(--border-strong);
+    background:var(--surface);
+    cursor:pointer; transition:background .15s;
+  }
+  .btn:hover{background:var(--surface-hover);}
+  .btn.primary{
+    background:var(--grad); border:none; color:#fff;
+    box-shadow:0 4px 20px rgba(139,92,246,0.35);
+  }
+  .avatar{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:700;
+  }
+
+  /* ---------- Header ---------- */
+  .header{
+    padding:36px 40px 0;
+    display:flex; align-items:flex-start; justify-content:space-between;
+  }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.14em;
+    color:var(--muted); display:flex; align-items:center; gap:8px;
+  }
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--success);
+    box-shadow:0 0 8px var(--success);}
+  h1{font-size:38px; font-weight:800; letter-spacing:-0.02em; margin-top:6px;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    display:flex; gap:6px; margin:28px 40px 0;
+    border-bottom:1px solid var(--border);
+    padding-bottom:0;
+  }
+  .tab{
+    padding:10px 18px; font-size:13.5px; font-weight:600; color:var(--muted);
+    border-radius:10px 10px 0 0; cursor:pointer; display:flex; align-items:center; gap:7px;
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .tab.active{
+    color:var(--text); border-bottom:2px solid;
+    border-image:var(--grad) 1;
+    background:var(--surface);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid; grid-template-columns:300px 1fr; gap:24px;
+    padding:28px 40px 0;
+    align-items:start;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+  }
+
+  .panel-title{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:14px;}
+
+  .add-member{
+    display:flex; gap:8px; margin-bottom:20px;
+  }
+  .add-member input{
+    flex:1; background:rgba(255,255,255,0.04); border:1px solid var(--border);
+    border-radius:9px; padding:9px 12px; color:var(--text); font-size:13px; outline:none;
+  }
+  .add-member input::placeholder{color:var(--muted-2);}
+  .add-member button{
+    background:var(--grad); border:none; color:#fff; border-radius:9px;
+    padding:0 16px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+
+  .member{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 6px; border-bottom:1px solid var(--border);
+  }
+  .member:last-child{border-bottom:none;}
+  .member .avatar{width:36px; height:36px; font-size:12px;}
+  .member-name{font-size:14px; font-weight:600;}
+  .member-email{font-size:12px; color:var(--muted-2); font-family:var(--font-mono);}
+  .you-tag{
+    margin-left:auto; font-size:10.5px; font-weight:700; color:var(--muted);
+    background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:6px;
+  }
+
+  /* ---------- Expenses ---------- */
+  .expenses-title{font-size:15px; font-weight:700; margin-bottom:16px;}
+  .expense{
+    display:flex; align-items:center; gap:16px;
+    background:rgba(255,255,255,0.02);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .expense-icon{
+    width:38px; height:38px; border-radius:10px;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex-shrink:0;
+  }
+  .expense-main{flex:1;}
+  .expense-title{font-size:14.5px; font-weight:700;}
+  .expense-meta{font-size:12.5px; color:var(--muted); margin-top:3px; display:flex; gap:8px; align-items:center;}
+  .expense-amounts{text-align:right;}
+  .expense-total{font-size:16px; font-weight:700; font-family:var(--font-mono);}
+  .expense-you{font-size:12.5px; font-weight:600; margin-top:3px;}
+  .expense-you.lent{color:var(--success);}
+  .expense-you.owe{color:var(--danger);}
+
+  .empty{
+    text-align:center; color:var(--muted-2); font-size:13px;
+    padding:40px 0;
+  }
+
+  /* ---------- Modals ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6);
+    backdrop-filter:blur(3px);
+    display:none; align-items:flex-start; justify-content:center;
+    padding-top:90px; z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    width:460px; max-width:92vw;
+    background:#100c1a;
+    border:1px solid var(--border-strong);
+    border-radius:18px;
+    padding:24px 26px 22px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .modal-head h2{font-size:20px; font-weight:800; letter-spacing:-0.01em;}
+  .modal-close{
+    width:28px; height:28px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); cursor:pointer; font-size:15px;
+    background:transparent; border:none;
+  }
+  .modal-close:hover{background:var(--surface-hover); color:var(--text);}
+
+  .transfer-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 18px;
+    margin-bottom:18px;
+  }
+  .transfer-side{text-align:center; flex:1;}
+  .transfer-label{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em; color:var(--muted-2);}
+  .transfer-name{font-size:14px; font-weight:700; margin-top:3px;}
+  .transfer-arrow{
+    width:28px; height:28px; border-radius:50%;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; margin:0 14px; flex-shrink:0;
+  }
+
+  .field-label{
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin-bottom:8px; display:block;
+  }
+  .field{
+    width:100%; background:rgba(255,255,255,0.04);
+    border:1px solid var(--border); border-radius:10px;
+    padding:11px 14px; color:var(--text); font-size:14px;
+    outline:none; margin-bottom:16px;
+  }
+  .field::placeholder{color:var(--muted-2);}
+  select.field{
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b8594'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center;
+    cursor:pointer;
+  }
+  .amount-field{position:relative;}
+  .amount-field .field{padding-left:26px; font-family:var(--font-mono);}
+  .amount-field::before{
+    content:"$"; position:absolute; left:14px; top:11px;
+    color:var(--muted-2); font-family:var(--font-mono); font-size:14px;
+  }
+
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+
+  .split-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .split-actions{font-size:12px; color:var(--muted); display:flex; gap:10px;}
+  .split-actions span{cursor:pointer;}
+  .split-actions span.all{color:#c084fc; font-weight:600;}
+  .split-actions span:hover{color:var(--text);}
+
+  .split-list{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .split-chip{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(139,92,246,0.12);
+    border:1px solid rgba(139,92,246,0.35);
+    border-radius:10px; padding:8px 10px 8px 8px;
+    flex:1; min-width:180px;
+  }
+  .split-chip .avatar{width:26px; height:26px; font-size:10px;}
+  .split-chip-name{font-size:13px; font-weight:600; color:#d8b4fe; flex:1;}
+  .split-chip input[type=checkbox]{
+    appearance:none; width:18px; height:18px; border-radius:5px;
+    background:var(--grad); position:relative; cursor:pointer; flex-shrink:0;
+  }
+  .split-chip input[type=checkbox]::after{
+    content:"✓"; position:absolute; inset:0; display:flex;
+    align-items:center; justify-content:center; color:#fff; font-size:12px;
+  }
+
+  .split-summary{
+    font-size:12.5px; color:var(--muted);
+    background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:10px; padding:10px 14px; margin-bottom:18px;
+  }
+  .split-summary b{color:var(--text);}
+  .split-summary .amt{font-family:var(--font-mono); color:#c084fc; font-weight:700;}
+
+  .modal-actions{display:flex; gap:12px;}
+  .modal-actions .btn{flex:1; justify-content:center; padding:11px 16px;}
+
+  /* ---------- Chat widget ---------- */
+  .chat-toggle{
+    position:fixed; bottom:26px; right:26px;
+    width:52px; height:52px; border-radius:50%;
+    background:var(--grad); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:20px;
+    box-shadow:0 6px 24px rgba(139,92,246,0.45);
+    z-index:60;
+  }
+  .chat-panel{
+    position:fixed; bottom:92px; right:26px;
+    width:380px; max-width:92vw; height:560px; max-height:78vh;
+    background:#0d0916;
+    border:1px solid var(--border-strong);
+    border-radius:18px;
+    display:none; flex-direction:column; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.55);
+    z-index:60;
+  }
+  .chat-panel.open{display:flex;}
+
+  .chat-head{
+    display:flex; align-items:center; gap:12px;
+    padding:16px 18px; border-bottom:1px solid var(--border);
+  }
+  .chat-icon{
+    width:34px; height:34px; border-radius:9px;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+    flex-shrink:0;
+  }
+  .chat-title-wrap{flex:1;}
+  .chat-title{font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px;}
+  .chat-title .dot{width:6px; height:6px;}
+  .chat-sub{font-size:11.5px; color:var(--muted-2); margin-top:2px;}
+  .chat-head-actions{display:flex; align-items:center; gap:10px; color:var(--muted);}
+  .chat-head-actions span{cursor:pointer; font-size:14px;}
+  .chat-head-actions span:hover{color:var(--text);}
+
+  .chat-body{
+    flex:1; overflow-y:auto; padding:18px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .chat-bubble{
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .chat-bubble .chat-icon{width:28px; height:28px; font-size:12px;}
+  .chat-msg{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px; border-top-left-radius:4px;
+    padding:14px 16px; font-size:13.5px; line-height:1.6;
+    color:var(--text);
+  }
+  .chat-msg b{color:#e9d5ff;}
+  .chat-msg em{color:var(--muted); font-style:normal;}
+
+  .chat-suggestions{
+    display:flex; flex-wrap:wrap; gap:8px;
+    padding:0 18px 14px;
+  }
+  .chip-btn{
+    font-size:12px; font-weight:600; color:var(--muted);
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:7px 13px; cursor:pointer;
+    transition:background .15s;
+  }
+  .chip-btn:hover{background:var(--surface-hover); color:var(--text);}
+
+  .chat-input-bar{
+    display:flex; align-items:center; gap:10px;
+    padding:14px 16px; border-top:1px solid var(--border);
+  }
+  .chat-input-bar input{
+    flex:1; background:transparent; border:none; outline:none;
+    color:var(--text); font-size:13.5px;
+  }
+  .chat-input-bar input::placeholder{color:var(--muted-2);}
+  .chat-enter-hint{font-size:11px; color:var(--muted-2); display:flex; align-items:center; gap:3px;}
+  .chat-send{
+    width:30px; height:30px; border-radius:9px;
+    background:var(--grad); border:none; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:13px; flex-shrink:0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="nav">
+    <div class="nav-left">
+      <div class="logo">$</div>
+      <div class="brand">ledger.</div>
+      <div class="crumb">← Dashboard</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn" onclick="openModal('payment')"><span>⇄</span> Settle up</button>
+      <button class="btn primary" onclick="openModal('expense')"><span>+</span> Add expense</button>
+      <div class="avatar">SS</div>
+    </div>
+  </div>
+
+  <div class="header">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> 2 MEMBERS ACTIVE</div>
+      <h1>Tracking</h1>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">Expenses feed</div>
+    <div class="tab">Group balances</div>
+    <div class="tab">Settle debts</div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="panel-title">Add group members</div>
+      <div class="add-member">
+        <input type="text" placeholder="friend@email.com">
+        <button>Add</button>
+      </div>
+      <div class="panel-title">Member roster</div>
+      <div class="member">
+        <div class="avatar">SS</div>
+        <div>
+          <div class="member-name">Sandeep Sawant</div>
+          <div class="member-email">sandeepsawant604@gmail.com</div>
+        </div>
+        <div class="you-tag">You</div>
+      </div>
+      <div class="member">
+        <div class="avatar">SS</div>
+        <div>
+          <div class="member-name">Sandeep Sawant</div>
+          <div class="member-email">sadeepsawant517@gmail.com</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="expenses-title">Expenses log</div>
+
+      <div class="expense">
+        <div class="expense-icon">$</div>
+        <div class="expense-main">
+          <div class="expense-title">Test hack</div>
+          <div class="expense-meta">
+            <span>Paid by Sandeep Sawant</span>
+            <span>·</span>
+            <span>7/11/2026</span>
+          </div>
+        </div>
+        <div class="expense-amounts">
+          <div class="expense-total">$100.00</div>
+          <div class="expense-you lent">You lent $0.00</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Log a Payment modal -->
+  <div class="overlay" id="overlay-payment">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Log a Payment</h2>
+        <button class="modal-close" onclick="closeModal('payment')">✕</button>
+      </div>
+
+      <div class="transfer-bar">
+        <div class="transfer-side">
+          <div class="transfer-label">SENDER</div>
+          <div class="transfer-name">Sandeep Sawant</div>
+        </div>
+        <div class="transfer-arrow">→</div>
+        <div class="transfer-side">
+          <div class="transfer-label">RECIPIENT</div>
+          <div class="transfer-name">Sandeep Sawant</div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">Who is paying?</label>
+          <select class="field">
+            <option>Sandeep Sawant</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Who receives?</label>
+          <select class="field">
+            <option>Sandeep Sawant</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field-label">Amount paid ($)</label>
+      <div class="amount-field">
+        <input type="text" class="field" placeholder="0.00">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('payment')">Cancel</button>
+        <button class="btn primary">Log Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Expense modal -->
+  <div class="overlay" id="overlay-expense">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Add Expense</h2>
+        <button class="modal-close" onclick="closeModal('expense')">✕</button>
+      </div>
+
+      <label class="field-label">Description</label>
+      <input type="text" class="field" placeholder="e.g., Dinner, Uber, Groceries">
+
+      <label class="field-label">Amount ($)</label>
+      <div class="amount-field">
+        <input type="text" class="field" placeholder="0.00">
+      </div>
+
+      <label class="field-label">Paid by</label>
+      <select class="field">
+        <option>Sandeep Sawant</option>
+      </select>
+
+      <div class="split-head">
+        <label class="field-label" style="margin:0;">Split equally with:</label>
+        <div class="split-actions"><span class="all">All</span><span>None</span></div>
+      </div>
+      <div class="split-list">
+        <div class="split-chip">
+          <div class="avatar">SS</div>
+          <div class="split-chip-name">Sandeep Sawant</div>
+          <input type="checkbox" checked>
+        </div>
+        <div class="split-chip">
+          <div class="avatar">SS</div>
+          <div class="split-chip-name">Sandeep Sawant</div>
+          <input type="checkbox" checked>
+        </div>
+      </div>
+
+      <div class="split-summary">
+        Split equally among <b>2</b> people. Each owes: <span class="amt">$0.00</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('expense')">Cancel</button>
+        <button class="btn primary">Add Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat widget -->
+  <button class="chat-toggle" onclick="toggleChat()">✦</button>
+
+  <div class="chat-panel" id="chat-panel">
+    <div class="chat-head">
+      <div class="chat-icon">✦</div>
+      <div class="chat-title-wrap">
+        <div class="chat-title">ledger. Assistant <span class="dot"></span></div>
+        <div class="chat-sub">Powered by Claude</div>
+      </div>
+      <div class="chat-head-actions">
+        <span title="Clear">🗑</span>
+        <span title="Expand">⤢</span>
+        <span onclick="toggleChat()" title="Close">✕</span>
+      </div>
+    </div>
+
+    <div class="chat-body">
+      <div class="chat-bubble">
+        <div class="chat-icon">✦</div>
+        <div class="chat-msg">
+          Hello! I'm your <b>ledger AI Assistant</b>. I have analyzed your groups, members, expenses, and simplified settlement balances.
+          <br><br>
+          Ask me anything! For example: <em>"Who do I owe?"</em> or <em>"Summarize my spending."</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-suggestions">
+      <div class="chip-btn">Summarize my balances</div>
+      <div class="chip-btn">Who do I owe money to?</div>
+      <div class="chip-btn">Show my active groups</div>
+      <div class="chip-btn">Give me a budgeting tip</div>
+    </div>
+
+    <div class="chat-input-bar">
+      <input type="text" placeholder="Ask me a question...">
+      <span class="chat-enter-hint">Enter ↵</span>
+      <button class="chat-send">➤</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChat(){
+      document.getElementById('chat-panel').classList.toggle('open');
+    }
+  </script>
+
+</body>
+</html> this are the codes for add exoense ,settel and that chatbot section
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-07-18T22:23:08+05:30.
+
+The user's current state is as follows:
+Active Document: c:\Users\sande\Desktop\expense-splitting app\backend\src\utils\simplifyDebts.js (LANGUAGE_JAVASCRIPT)
+Cursor is on line: 118
+Other open documents:
+- c:\Users\sande\Desktop\expense-splitting app\backend\src\utils\simplifyDebts.js (LANGUAGE_JAVASCRIPT)
+- c:\Users\sande\Desktop\expense-splitting app\scratch_process_image.py (LANGUAGE_PYTHON)
+- c:\Users\sande\Desktop\expense-splitting app\.gitignore (LANGUAGE_UNSPECIFIED)
+- c:\Users\sande\Desktop\expense-splitting app\frontend\src\pages\AddExpense.tsx (LANGUAGE_TSX)
+Running terminal commands:
+- npm run dev (in c:\Users\sande\Desktop\expense-splitting app\frontend, running for 50m34s)
+</ADDITIONAL_METADATA>

@@ -108,11 +108,13 @@ interface AppState {
   loading: boolean;
   error: string | null;
   adminStats: AdminStats | null;
+  welcomeMessage: string | null;
 
   // Actions
   initializeAuth: () => void;
   setUser: (user: User | null) => void;
   setToken: (token: string | null) => void;
+  setWelcomeMessage: (msg: string | null) => void;
   login: (email: string, password?: string) => Promise<void>;
   register: (
     name: string,
@@ -165,6 +167,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   loading: false,
   error: null,
   adminStats: null,
+  welcomeMessage: null,
+
+  setWelcomeMessage: (msg) => set({ welcomeMessage: msg }),
 
   initializeAuth: () => {
     const token = localStorage.getItem('token');
@@ -216,6 +221,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       const res = await api.post('/auth/register', { name, email, password, phone, role, adminSecretCode });
       get().setToken(res.data.token);
       get().setUser(res.data.user);
+      const userName = res.data.user?.name || name;
+      set({ welcomeMessage: `Welcome to EquiSplit, ${userName}! 🎉 Your account is ready.` });
+      localStorage.setItem('equisplit_just_signed_up', 'true');
     } catch (err: any) {
       set({ error: err.response?.data?.error || 'Registration failed.' });
       throw err;

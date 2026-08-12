@@ -4,7 +4,7 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const { requireAuth } = require('../middleware/auth');
 const checkGroupMembership = require('../middleware/checkGroupMembership');
-const { notifyGroup } = require('../sockets');
+const { notifyGroup, broadcastGroupBalances } = require('../sockets');
 
 // POST /api/groups/:groupId/expenses - Add an expense
 // checkGroupMembership confirms the requester belongs to this group before
@@ -78,6 +78,7 @@ router.post('/:groupId/expenses', requireAuth, checkGroupMembership, async (req,
     });
 
     notifyGroup(groupId, 'group_updated', { groupId });
+    broadcastGroupBalances(groupId, currentUserId);
 
     res.status(201).json(expense);
   } catch (error) {
@@ -110,6 +111,7 @@ router.delete('/:groupId/expenses/:expenseId', requireAuth, checkGroupMembership
     await prisma.expense.delete({ where: { id: expenseId } });
 
     notifyGroup(groupId, 'group_updated', { groupId });
+    broadcastGroupBalances(groupId, currentUserId);
 
     res.json({ message: 'Expense deleted successfully.' });
   } catch (error) {
@@ -163,6 +165,7 @@ router.post('/:groupId/settle', requireAuth, checkGroupMembership, async (req, r
     });
 
     notifyGroup(groupId, 'group_updated', { groupId });
+    broadcastGroupBalances(groupId, currentUserId);
 
     res.status(201).json(settlement);
   } catch (error) {
@@ -202,6 +205,7 @@ router.patch('/:groupId/settle/:settlementId', requireAuth, checkGroupMembership
     });
 
     notifyGroup(groupId, 'group_updated', { groupId });
+    broadcastGroupBalances(groupId, currentUserId);
 
     res.json(updated);
   } catch (error) {

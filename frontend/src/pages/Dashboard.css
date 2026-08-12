@@ -1,17 +1,17 @@
 .dashboard-container {
-  --bg-1: #060609;
-  --bg-2: #0b0b14;
+  --bg-1: #070911;
+  --bg-2: #0b0e1a;
   --card: rgba(255, 255, 255, 0.045);
   --card-hover: rgba(255, 255, 255, 0.065);
-  --border: rgba(255, 255, 255, 0.09);
-  --border-soft: rgba(255, 255, 255, 0.06);
+  --border: rgba(229, 216, 166, 0.12);
+  --border-soft: rgba(229, 216, 166, 0.06);
   --text: #f4f3fa;
   --text-muted: #9993b3;
   --text-faint: #635f7d;
 
-  --violet: #8b5cf6;
-  --magenta: #ec4899;
-  --cyan: #22d3ee;
+  --violet: #e5d8a6;
+  --magenta: #c2a35d;
+  --cyan: #dfc888;
   --credit: #34e7b4;
   --debit: #ff7a86;
 
@@ -86,10 +86,24 @@
 .dashboard-container .wrap {
   position: relative;
   z-index: 2;
-  max-width: 1080px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 30px 32px 90px;
 }
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 .dashboard-container header {
   display: flex;

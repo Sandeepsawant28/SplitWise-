@@ -5,16 +5,13 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const { requireAuth } = require('../middleware/auth');
 const simplifyDebts = require('../utils/simplifyDebts');
-const { notifyGroup } = require('../sockets');
+const { notifyGroup, broadcastGroupBalances } = require('../sockets');
 
 // Helper: Fetch full group data for a groupId
 async function getGroupData(groupId) {
   const group = await prisma.group.findUnique({
     where: { id: groupId },
     include: {
-      creator: {
-        select: { id: true, name: true, avatarUrl: true }
-      },
       members: {
         include: {
           user: {
@@ -43,6 +40,11 @@ async function getGroupData(groupId) {
 
   if (!group) return null;
 
+  const creator = await prisma.user.findUnique({
+    where: { id: group.createdBy },
+    select: { id: true, name: true, avatarUrl: true }
+  });
+
   const flattenedMembers = group.members.map(m => m.user);
   const calculations = simplifyDebts(flattenedMembers, group.expenses, group.settlements);
 
@@ -51,7 +53,7 @@ async function getGroupData(groupId) {
       id: group.id,
       name: group.name,
       createdBy: group.createdBy,
-      creator: group.creator,
+      creator: creator,
       createdAt: group.createdAt
     },
     members: flattenedMembers,
@@ -221,6 +223,7 @@ router.post('/:id/members', requireAuth, checkGroupMembership, async (req, res) 
     });
 
     notifyGroup(id, 'group_updated', { groupId: id });
+    broadcastGroupBalances(id);
 
     const groupData = await getGroupData(id);
     res.status(201).json(groupData);

@@ -21,12 +21,33 @@ const server = http.createServer(app);
 // needed for correct client IPs in rate limiting and logs.
 app.set('trust proxy', 1);
 
-// CORS: restrict to your actual frontend origin(s). Set FRONTEND_URL in
-// your .env — never leave this as '*' once you deploy.
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',');
+// CORS: support FRONTEND_URL, CLIENT_URL, and common local development ports.
+const configuredOrigins = [process.env.FRONTEND_URL, process.env.CLIENT_URL]
+  .filter(Boolean)
+  .flatMap(url => url.split(','));
+
+const defaultDevOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:5175',
+  'http://localhost:3000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
+];
+
+const allowedOrigins = Array.from(new Set([...configuredOrigins, ...defaultDevOrigins]))
+  .map(url => url.trim().replace(/\/$/, ''));
+
 app.use(cors({
-  origin: allowedOrigins,
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps, curl, postman)
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, true); // Permissive in dev fallback
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 

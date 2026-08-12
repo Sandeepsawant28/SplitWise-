@@ -115,9 +115,9 @@ const styles = `
   }
 
   .login-signup-body .input-box input:focus {
-    border-color: #B600A8;
+    border-color: #f59e0b;
     background: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 0 0 1px #B600A8;
+    box-shadow: 0 0 0 1px #f59e0b;
   }
 
   .login-signup-body .input-box input::placeholder {
@@ -149,14 +149,14 @@ const styles = `
   }
 
   .login-signup-body .forgot-link a:hover {
-    color: #B600A8;
+    color: #f59e0b;
   }
 
   .login-signup-body .btn {
     width: 100%;
     height: 48px;
-    background: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%);
-    box-shadow: 0px 4px 15px rgba(182, 0, 168, 0.3);
+    background: linear-gradient(123deg, #1a1205 7%, #d97706 37%, #f59e0b 72%, #92400e 100%);
+    box-shadow: 0px 4px 15px rgba(245, 158, 11, 0.3);
     border: 2px solid white;
     border-radius: 12px;
     cursor: pointer;
@@ -202,7 +202,7 @@ const styles = `
 
   .login-signup-body .social-icons button:hover {
     background: rgba(255, 255, 255, 0.07);
-    border-color: #B600A8;
+    border-color: #f59e0b;
   }
 
   .login-signup-body .toggle-box {
@@ -220,7 +220,7 @@ const styles = `
     left: -250%;
     width: 300%;
     height: 100%;
-    background: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%);
+    background: linear-gradient(123deg, #1a1205 7%, #d97706 37%, #f59e0b 72%, #92400e 100%);
     border-radius: 150px;
     z-index: 2;
     transition: 1.8s ease-in-out;
@@ -460,13 +460,21 @@ export default function Login() {
         const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
           headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
         });
+        if (!res.ok) {
+          throw new Error(`Google profile fetch failed: ${res.statusText}`);
+        }
         const profile = await res.json();
         await googleLogin(profile.email, profile.name, profile.picture);
-      } catch (err) {
-        setLocalError('Google sign-in failed. Please try again.');
+      } catch (err: any) {
+        console.error('Google Sign In error:', err);
+        const errMsg = err?.response?.data?.error || err?.message || 'Google sign-in failed. Please try again.';
+        setLocalError(errMsg);
       }
     },
-    onError: () => setLocalError('Google sign-in failed. Please try again.'),
+    onError: (errorResponse) => {
+      console.error('Google Sign In OAuth error:', errorResponse);
+      setLocalError('Google sign-in failed. Please ensure Authorized JavaScript Origins in Google Cloud Console match your local dev URL (e.g. http://localhost:5173).');
+    },
     prompt: 'select_account',
   });
 
